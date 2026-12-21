@@ -100,15 +100,15 @@ export const AboutSection: React.FC = () => {
             <div className="grid grid-cols-2 gap-4">
               <div className="overflow-hidden rounded-2xl shadow-card">
                 <img
-                  src="/images/hero-2.webp"
-                  alt="Jambula Country Hotel main swimming pool and kids pool"
+                  src="/images/new/u42.webp"
+                  alt="Lush sunlit tropical gardens at Jambula Country Hotel"
                   className="h-40 w-full object-cover transition duration-500 hover:scale-105 sm:h-48"
                 />
               </div>
               <div className="overflow-hidden rounded-2xl shadow-card">
                 <img
-                  src="/images/hero-3.webp"
-                  alt="Lush green Jinja view over Jambula pool"
+                  src="/images/new/u41.webp"
+                  alt="Palm-lined swimming pool at Jambula Country Hotel"
                   className="h-40 w-full object-cover transition duration-500 hover:scale-105 sm:h-48"
                 />
               </div>

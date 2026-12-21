@@ -61,16 +61,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookNow }) => {
           </div>
 
           {/* Right Location, Phone & Email */}
-          <div className="flex w-full items-center justify-between gap-3 md:w-auto md:justify-end md:gap-5">
-            <span className="hidden items-center gap-1.5 sm:inline-flex">
-              <MapPin className="h-3.5 w-3.5" />
+          <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-0.5 md:w-auto md:justify-end md:gap-5">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              <MapPin className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
               {settings.address}
             </span>
             <a
               href={`tel:${sanitizePhoneForLink(settings.phonePrimary)}`}
-              className="inline-flex items-center gap-1.5 hover:underline"
+              className="inline-flex items-center gap-1 whitespace-nowrap hover:underline"
             >
-              <Phone className="h-3.5 w-3.5" />
+              <Phone className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
               {settings.phonePrimary} | {settings.phoneSecondary}
             </a>
             <a
