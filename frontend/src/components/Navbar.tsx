@@ -36,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookNow }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40">
+    <header className="fixed inset-x-0 top-0 z-50">
       {/* 1. Top Gold Utility Bar (adapted from user's reference screenshot) */}
       <div className="bg-[#eab93f] text-[#052e23] shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-[11px] font-semibold sm:px-6 lg:text-xs">

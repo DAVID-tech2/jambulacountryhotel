@@ -139,11 +139,11 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-cream-100/60 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-center gap-3 border-t border-white/10 pt-6 pb-8 text-xs text-cream-100/60 sm:flex-row sm:justify-between sm:pr-24 sm:pb-2">
           <p>© {new Date().getFullYear()} {settings.hotelName}. All rights reserved.</p>
           <Link
             to="/admin"
-            className="inline-flex items-center gap-1.5 text-cream-100/45 transition hover:text-gold-300"
+            className="relative z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-cream-100/75 transition hover:border-gold-400 hover:text-gold-300"
           >
             <Lock className="h-3 w-3" />
             Admin Login
