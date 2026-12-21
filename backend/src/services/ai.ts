@@ -75,15 +75,18 @@ ${kbText}
 }
 
 function buildSmartFallback(message: string, ctx: HotelContext): string {
-  const q = message.toLowerCase().trim();
+  const q = message.toLowerCase().replace(/[^a-z0-9\s']/g, '').trim();
 
-  if (/\b(how are you|how r u|how're you|how are u|how is it going|how do you do)\b/.test(q)) {
-    return `I'm doing wonderfully, thank you for asking! Always glad to welcome guests to ${ctx.settings.hotelName}. How are you doing today, and is there anything I can help you plan?`;
+  if (/\b(how a u|how are u|how are you|how r u|howre you|hw r u|how is it going|how u doing|how you doing|hows it going)\b/.test(q)) {
+    return `I'm doing really well, thank you for asking! It's a lovely day here in Jinja. How are you doing today, and how can I help you?`;
   }
-  if (/^(hi|hello|hey|good morning|good afternoon|good evening|greetings)\b/.test(q)) {
-    return `Hello and a warm welcome to ${ctx.settings.hotelName}! I'm doing great and ready to assist you. What's on your mind today — dining, swimming, events, our upcoming rooms, or exploring Jinja?`;
+  if (/^(yo+|yoo+|hey+|heyy+|hi+|hello+|hlo|sup|wassup|whatsup|good morning|good afternoon|good evening|greetings)\b/.test(q)) {
+    return `Hey there! Warm welcome to ${ctx.settings.hotelName}. How are you doing today? Feel free to chat or ask anything about our pool, restaurant, events, or Jinja!`;
   }
-  if (/\b(thank you|thanks|appreciate)\b/.test(q)) {
+  if (/\b(am good|im good|i am good|am fine|im fine|i am fine|doing great|doing well)\b/.test(q) && q.split(' ').length <= 5) {
+    return `Glad to hear you're doing well! Anything special you're planning today — maybe a relaxing swim, a good meal, or an event in Jinja?`;
+  }
+  if (/\b(thank you|thanks|thx|appreciate|webale)\b/.test(q)) {
     return `You're very welcome! It's always my pleasure to help. Feel free to ask anytime or reach our team directly on ${ctx.settings.phonePrimary} / ${ctx.settings.phoneSecondary}.`;
   }
   if (/\b(who are you|your name|what can you do)\b/.test(q)) {
@@ -143,7 +146,39 @@ export async function generateReceptionistReply(
   const systemPrompt = buildSystemPrompt(context);
   const suggestedActions = getSuggestedActions(message);
 
-  // 1. Primary: Gemini API (tries configured model, then gemini-2.5-flash)
+  // 1. Primary Fast Conversational AI: Groq (Llama 3.3 70B -> 3.1 8B)
+  const groqKey = process.env.GROQ_API_KEY?.trim();
+  if (groqKey) {
+    const groqModels = Array.from(
+      new Set([
+        process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+        'llama-3.1-8b-instant',
+      ])
+    );
+    for (const modelName of groqModels) {
+      try {
+        const groq = new Groq({ apiKey: groqKey });
+        const completion = await groq.chat.completions.create({
+          model: modelName,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            ...history.slice(-14).map((m) => ({ role: m.role, content: m.content })),
+            { role: 'user', content: message },
+          ],
+          temperature: 0.75,
+          max_tokens: 550,
+        });
+        const text = completion.choices[0]?.message?.content?.trim();
+        if (text) {
+          return { text, provider: 'groq', suggestedActions };
+        }
+      } catch (err) {
+        console.warn(`Groq (${modelName}) call failed:`, (err as Error).message);
+      }
+    }
+  }
+
+  // 2. Fallback: Gemini API (only if standard key works)
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey) {
     const geminiModels = Array.from(
@@ -173,39 +208,7 @@ export async function generateReceptionistReply(
           return { text, provider: 'gemini', suggestedActions };
         }
       } catch (err) {
-        console.warn(`Gemini (${modelName}) call failed:`, (err as Error).message);
-      }
-    }
-  }
-
-  // 2. High-Intelligence Fallback: Groq API (tries llama-3.3-70b-versatile, then llama-3.1-8b-instant)
-  const groqKey = process.env.GROQ_API_KEY?.trim();
-  if (groqKey) {
-    const groqModels = Array.from(
-      new Set([
-        process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-        'llama-3.1-8b-instant',
-      ])
-    );
-    for (const modelName of groqModels) {
-      try {
-        const groq = new Groq({ apiKey: groqKey });
-        const completion = await groq.chat.completions.create({
-          model: modelName,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...history.slice(-14).map((m) => ({ role: m.role, content: m.content })),
-            { role: 'user', content: message },
-          ],
-          temperature: 0.75,
-          max_tokens: 550,
-        });
-        const text = completion.choices[0]?.message?.content?.trim();
-        if (text) {
-          return { text, provider: 'groq', suggestedActions };
-        }
-      } catch (err) {
-        console.warn(`Groq (${modelName}) fallback failed:`, (err as Error).message);
+        console.warn(`Gemini (${modelName}) fallback failed:`, (err as Error).message);
       }
     }
   }
