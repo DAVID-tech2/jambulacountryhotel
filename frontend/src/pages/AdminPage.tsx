@@ -70,7 +70,7 @@ const STATUS_COLORS: Record<BookingStatus, string> = {
 
 const AdminLoginView: React.FC = () => {
   const { login, isDemoMode } = useAuth();
-  const [email, setEmail] = useState('admin@jambulacountryhotel.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -125,6 +125,8 @@ const AdminLoginView: React.FC = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter admin email"
+              autoComplete="off"
               className="w-full rounded-xl border border-stone-200 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-forest-700"
             />
           </div>
