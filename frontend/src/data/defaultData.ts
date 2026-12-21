@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   featuredBannerImage: '/images/hero-1.webp',
   socialFacebook: 'https://facebook.com',
   socialInstagram: 'https://instagram.com',
-  socialTiktok: 'https://tiktok.com',
+  socialTiktok: 'https://www.tiktok.com/discover/jambula-country-hotel',
 };
 
 export const DEFAULT_ROOMS: Room[] = [

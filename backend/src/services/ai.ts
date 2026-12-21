@@ -143,53 +143,70 @@ export async function generateReceptionistReply(
   const systemPrompt = buildSystemPrompt(context);
   const suggestedActions = getSuggestedActions(message);
 
-  // 1. Primary: Gemini API
-  const geminiKey = process.env.GEMINI_API_KEY;
+  // 1. Primary: Gemini API (tries configured model, then gemini-2.5-flash)
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey) {
-    try {
-      const genAI = new GoogleGenerativeAI(geminiKey);
-      const model = genAI.getGenerativeModel({
-        model: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
-        systemInstruction: systemPrompt,
-      });
+    const geminiModels = Array.from(
+      new Set([process.env.GEMINI_MODEL || 'gemini-2.0-flash', 'gemini-2.5-flash'])
+    );
+    for (const modelName of geminiModels) {
+      try {
+        const genAI = new GoogleGenerativeAI(geminiKey);
+        const model = genAI.getGenerativeModel({
+          model: modelName,
+          systemInstruction: systemPrompt,
+          generationConfig: {
+            temperature: 0.75,
+            maxOutputTokens: 550,
+          },
+        });
 
-      const formattedHistory = history.slice(-12).map((m) => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }],
-      }));
+        const formattedHistory = history.slice(-14).map((m) => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content }],
+        }));
 
-      const chat = model.startChat({ history: formattedHistory });
-      const result = await chat.sendMessage(message);
-      const text = result.response.text()?.trim();
-      if (text) {
-        return { text, provider: 'gemini', suggestedActions };
+        const chat = model.startChat({ history: formattedHistory });
+        const result = await chat.sendMessage(message);
+        const text = result.response.text()?.trim();
+        if (text) {
+          return { text, provider: 'gemini', suggestedActions };
+        }
+      } catch (err) {
+        console.warn(`Gemini (${modelName}) call failed:`, (err as Error).message);
       }
-    } catch (err) {
-      console.warn('Gemini call failed, trying Groq fallback:', (err as Error).message);
     }
   }
 
-  // 2. High-Intelligence Fallback: Groq API (Llama 3.3 70B — fast, natural ChatGPT-level replies)
-  const groqKey = process.env.GROQ_API_KEY;
+  // 2. High-Intelligence Fallback: Groq API (tries llama-3.3-70b-versatile, then llama-3.1-8b-instant)
+  const groqKey = process.env.GROQ_API_KEY?.trim();
   if (groqKey) {
-    try {
-      const groq = new Groq({ apiKey: groqKey });
-      const completion = await groq.chat.completions.create({
-        model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...history.slice(-12).map((m) => ({ role: m.role, content: m.content })),
-          { role: 'user', content: message },
-        ],
-        temperature: 0.7,
-        max_tokens: 550,
-      });
-      const text = completion.choices[0]?.message?.content?.trim();
-      if (text) {
-        return { text, provider: 'groq', suggestedActions };
+    const groqModels = Array.from(
+      new Set([
+        process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+        'llama-3.1-8b-instant',
+      ])
+    );
+    for (const modelName of groqModels) {
+      try {
+        const groq = new Groq({ apiKey: groqKey });
+        const completion = await groq.chat.completions.create({
+          model: modelName,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            ...history.slice(-14).map((m) => ({ role: m.role, content: m.content })),
+            { role: 'user', content: message },
+          ],
+          temperature: 0.75,
+          max_tokens: 550,
+        });
+        const text = completion.choices[0]?.message?.content?.trim();
+        if (text) {
+          return { text, provider: 'groq', suggestedActions };
+        }
+      } catch (err) {
+        console.warn(`Groq (${modelName}) fallback failed:`, (err as Error).message);
       }
-    } catch (err) {
-      console.warn('Groq fallback failed, using smart local response:', (err as Error).message);
     }
   }
 

@@ -50,6 +50,7 @@ export const AIReceptionistWidget: React.FC<AIReceptionistWidgetProps> = ({
   const [expanded, setExpanded] = useState(false);
   const [showMorePills, setShowMorePills] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [lastProvider, setLastProvider] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -154,16 +155,21 @@ export const AIReceptionistWidget: React.FC<AIReceptionistWidgetProps> = ({
     }
 
     try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 35000);
       const res = await fetch(`${API_BASE}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: content,
-          history: messages.slice(-8).map((m) => ({ role: m.role, content: m.text })),
+          history: messages.slice(-12).map((m) => ({ role: m.role, content: m.text })),
         }),
       });
+      clearTimeout(timeout);
       if (res.ok) {
         const data = await res.json();
+        setLastProvider(data.provider || 'live');
         setMessages((prev) => [
           ...prev,
           { id: `a-${Date.now()}`, role: 'assistant', text: data.reply },
@@ -173,6 +179,7 @@ export const AIReceptionistWidget: React.FC<AIReceptionistWidgetProps> = ({
       }
     } catch {
       // Seamless local grounded fallback
+      setLastProvider('offline-fallback');
       const reply = generateLocalGroundedReply(content);
       setMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: 'assistant', text: reply }]);
     } finally {
@@ -215,7 +222,11 @@ export const AIReceptionistWidget: React.FC<AIReceptionistWidgetProps> = ({
                 <h3 className="font-sans text-sm font-bold tracking-wide text-white">
                   Jambula Receptionist
                 </h3>
-                <p className="text-[11px] text-emerald-200/90">Online · Live Hotel Assistant</p>
+                <p className="text-[11px] text-emerald-200/90">
+                  {lastProvider === 'gemini' || lastProvider === 'groq'
+                    ? `Online · Live AI (${lastProvider})`
+                    : 'Online · Live Hotel Assistant'}
+                </p>
               </div>
             </div>
 

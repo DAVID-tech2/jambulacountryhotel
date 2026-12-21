@@ -56,8 +56,11 @@ export const Footer: React.FC = () => {
                 href={settings.socialTiktok}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-full border border-white/15 px-3 py-1.5 hover:border-gold-400 hover:text-gold-300"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 hover:border-gold-400 hover:text-gold-300"
               >
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2 6.34 6.34 0 0 0 9.49 21.5a6.34 6.34 0 0 0 6.34-6.34V8.76a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.01-.19Z" />
+                </svg>
                 TikTok
               </a>
             </div>
