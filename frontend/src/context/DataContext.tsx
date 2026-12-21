@@ -39,7 +39,8 @@ import type {
 } from '../types';
 
 const STORAGE_KEY = 'jambula_hotel_state_v3';
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL || 'https://jambulacountryhotel.onrender.com';
 
 interface DataContextValue {
   currency: Currency;

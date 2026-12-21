@@ -25,7 +25,8 @@ interface AIReceptionistWidgetProps {
   onOpenBooking: () => void;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL || 'https://jambulacountryhotel.onrender.com';
 
 const INITIAL_WELCOME: ChatMsg[] = [
   { id: 'w-1', role: 'assistant', text: "Hi! I'm your Jambula Receptionist." },

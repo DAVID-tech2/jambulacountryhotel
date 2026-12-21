@@ -20,9 +20,17 @@ function initFirebaseAdmin(): admin.firestore.Firestore | null {
       return dbInstance;
     }
 
-    const projectId = process.env.FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+    const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
+    const rawKey = process.env.FIREBASE_PRIVATE_KEY;
+    const privateKey = rawKey
+      ? rawKey
+          .trim()
+          .replace(/^["']|["']$/g, '')
+          .replace(/\\\\n/g, '\n')
+          .replace(/\\n/g, '\n')
+          .replace(/\r\n/g, '\n')
+      : undefined;
 
     if (projectId && clientEmail && privateKey) {
       admin.initializeApp({
