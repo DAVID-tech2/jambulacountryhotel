@@ -1,0 +1,387 @@
+import type {
+  SiteSettings,
+  Room,
+  MenuItem,
+  EventPackage,
+  GalleryItem,
+  Testimonial,
+  KnowledgeEntry,
+  Booking,
+  HotelMessage,
+} from '../types';
+
+export const DEFAULT_SETTINGS: SiteSettings = {
+  hotelName: 'Jambula Country Hotel',
+  tagline: 'Reconnect. Refresh. Relax',
+  heroTitle: 'Welcome to Jambula Country Hotel',
+  heroSubtitle:
+    'A serene sanctuary of warm Ugandan hospitality, lush gardens, and crystal-blue poolside living in the heart of Jinja.',
+  aboutHeading: 'Where Nature Meets Timeless Hospitality',
+  aboutBody:
+    'Nestled amidst verdant gardens and rolling green horizons in Jinja, Uganda, Jambula Country Hotel offers a peaceful retreat designed for travelers, families, and corporate guests to truly reconnect, refresh, and relax.',
+  aboutBodySecondary:
+    'Whether you are waking up to birdsong near the Source of the Nile, enjoying an afternoon swim in our sunlit pool, savouring freshly prepared Ugandan cuisine, or celebrating a milestone beneath the stars, every stay is crafted with genuine care.',
+  // Exact telephone numbers extracted from Jambula Country Hotel's official banner (hero-1.webp)
+  phonePrimary: '0754 383 359',
+  phoneSecondary: '0772 221 673',
+  whatsappNumber: '256754383359',
+  email: 'info@jambulacountryhotel.com',
+  address: 'Jinja, Uganda',
+  mapsEmbedUrl: 'https://www.google.com/maps?q=Jinja,+Uganda&output=embed',
+  directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Jambula+Country+Hotel+Jinja+Uganda',
+  checkInTime: '2:00 PM',
+  checkOutTime: '11:00 AM',
+  mtnMerchantCode: '482910',
+  airtelMerchantCode: '619342',
+  usdRate: 3700,
+  heroSlides: [
+    '/images/hero-2.webp',
+    '/images/hero-3.webp',
+    '/images/hero-4.webp',
+  ],
+  featuredBannerImage: '/images/hero-1.webp',
+  socialFacebook: 'https://facebook.com',
+  socialInstagram: 'https://instagram.com',
+  socialTiktok: 'https://tiktok.com',
+};
+
+export const DEFAULT_ROOMS: Room[] = [
+  {
+    id: 'room-standard',
+    name: 'Standard Room',
+    category: 'Standard',
+    priceUgx: 180000,
+    maxGuests: 2,
+    bedType: 'Double Bed',
+    sizeSqm: 26,
+    available: true,
+    featured: true,
+    description:
+      'Clean, comfortable Ugandan hotel room with crisp white linens, warm wooden finishes, mosquito net, hot shower, and calming garden views.',
+    amenities: ['Free Wi-Fi', 'Breakfast Included', 'Hot Shower', 'Smart TV', 'Mosquito Net', 'Garden View'],
+    images: [
+      'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1000&q=80',
+      'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1000&q=80',
+      '/images/hero-2.webp',
+    ],
+  },
+  {
+    id: 'room-deluxe',
+    name: 'Deluxe Poolside Room',
+    category: 'Deluxe',
+    priceUgx: 260000,
+    maxGuests: 2,
+    bedType: 'King Bed',
+    sizeSqm: 34,
+    available: true,
+    featured: true,
+    description:
+      'Spacious poolside room with warm East African hospitality styling, air conditioning, tiled floors, work desk, and views toward the swimming pool.',
+    amenities: ['Pool View', 'Air Conditioning', 'Free Wi-Fi', 'Breakfast Included', 'Work Desk', 'Hot Shower'],
+    images: [
+      'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80',
+      '/images/hero-3.webp',
+      'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80',
+    ],
+  },
+  {
+    id: 'room-executive',
+    name: 'Executive Suite',
+    category: 'Suite',
+    priceUgx: 380000,
+    maxGuests: 3,
+    bedType: 'King Bed + Seating Area',
+    sizeSqm: 46,
+    available: true,
+    featured: true,
+    description:
+      'Refined hotel suite tailored for corporate travelers and couples, featuring a comfortable lounge corner, mini fridge, AC, and generous wardrobe space.',
+    amenities: ['Air Conditioning', 'Seating Area', 'Work Desk', 'Mini Fridge', 'Breakfast Included', 'Free Wi-Fi'],
+    images: [
+      'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=80',
+      'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80',
+      '/images/hero-2.webp',
+    ],
+  },
+  {
+    id: 'room-family',
+    name: 'Family Deluxe Room',
+    category: 'Family',
+    priceUgx: 450000,
+    maxGuests: 4,
+    bedType: 'Two Double Beds',
+    sizeSqm: 54,
+    available: true,
+    featured: true,
+    description:
+      'Generous twin-double hotel room designed for families and small groups visiting Jinja, with full en-suite bath, pool access, and ample storage.',
+    amenities: ['Two Double Beds', 'Pool Access', 'Free Wi-Fi', 'Breakfast Included', 'Hot Shower', 'Ample Parking'],
+    images: [
+      'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=1000&q=80',
+      'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1000&q=80',
+      '/images/hero-2.webp',
+    ],
+  },
+];
+
+// Real dishes inspired by Uganda's premier hotel restaurants (Speke Resort, Kampala Serena, Hotel Africana)
+export const DEFAULT_MENU: MenuItem[] = [
+  {
+    id: 'menu-1',
+    name: 'Country English & Ugandan Breakfast',
+    category: 'Breakfast',
+    priceUgx: 35000,
+    description: 'Farm-fresh eggs to order, grilled sausages, baked beans, sautéed mushrooms, toast, fresh tropical fruit platter, and Ugandan coffee or spiced African tea.',
+    image: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=80',
+    featured: true,
+  },
+  {
+    id: 'menu-2',
+    name: 'Traditional Katogo (Matooke & Beef)',
+    category: 'Breakfast',
+    priceUgx: 28000,
+    description: 'Authentic Ugandan morning classic — steamed green bananas simmered with tender beef or rich groundnut sauce, served with ripe avocado and black tea.',
+    image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 'menu-3',
+    name: 'Traditional Chicken / Beef Luwombo',
+    category: 'Main Dishes',
+    priceUgx: 45000,
+    description: 'Signature Ugandan royal delicacy slow-steamed in banana leaves with rich peanut sauce, served with matooke, posho, steamed rice, and chapati.',
+    image: 'https://upload.wikimedia.org/wikipedia/commons/f/f4/Luwombo_served_with_matooke%2C_posho_and_chapatti.jpg',
+    featured: true,
+  },
+  {
+    id: 'menu-4',
+    name: 'Fresh Lake Victoria Whole Tilapia',
+    category: 'Main Dishes',
+    priceUgx: 50000,
+    description: 'Lake-fresh whole Nile tilapia grilled or pan-seared with lemon-butter, tartar sauce, crispy chips or posho, and fresh kachumbari.',
+    image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80',
+    featured: true,
+  },
+  {
+    id: 'menu-5',
+    name: 'Herb-Crusted Nile Perch Fillet',
+    category: 'Main Dishes',
+    priceUgx: 55000,
+    description: 'Pan-seared Lake Victoria Nile perch fillet finished in garlic-herb butter, served with roasted baby potatoes and sautéed garden vegetables.',
+    image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 'menu-6',
+    name: 'Prime Beef Fillet Pepper Steak',
+    category: 'Grill',
+    priceUgx: 58000,
+    description: 'Tender Ugandan beef medallion grilled to your liking, topped with creamy green peppercorn or mushroom sauce, served with chips or mashed potatoes.',
+    image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+    featured: true,
+  },
+  {
+    id: 'menu-7',
+    name: 'Charcoal-Grilled Half Chicken & Chips',
+    category: 'Grill',
+    priceUgx: 42000,
+    description: 'Marinated herb-infused chicken flame-roasted to perfection, served alongside golden chips, steamed white rice, and fresh garden salad.',
+    image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    id: 'menu-8',
+    name: 'Fresh Ugandan Passion & Mango Juice',
+    category: 'Drinks',
+    priceUgx: 14000,
+    description: 'Freshly pressed chilled Ugandan passion fruit and ripe mango juice served over ice with a sprig of fresh mint.',
+    image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=80',
+  },
+];
+
+export const DEFAULT_EVENTS: EventPackage[] = [
+  {
+    id: 'evt-wedding',
+    title: 'Poolside Garden Weddings',
+    type: 'Wedding',
+    capacity: 'Up to 300 Guests',
+    priceLabel: 'Custom Packages',
+    description:
+      'Exchange vows on manicured green lawns and celebrate under the stars beside our illuminated swimming pool.',
+    features: ['Dedicated Lawn & Pool Deck', 'Bridal Suite Preparation Room', 'Catering & Bar Service', 'Evening Lighting & Power Backup'],
+    image: '/images/hero-4.webp',
+  },
+  {
+    id: 'evt-conference',
+    title: 'Corporate Conferences & Workshops',
+    type: 'Conference',
+    capacity: '20 – 150 Delegates',
+    priceLabel: 'From UGX 85,000 / Delegate',
+    description:
+      'Productive retreats away from city noise with serene surroundings, reliable Wi-Fi, and full hospitality service.',
+    features: ['Projector & PA System', 'High-Speed Wi-Fi', 'Morning & Afternoon Tea Breaks', 'Buffet Lunch & Mineral Water'],
+    image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
+    id: 'evt-celebration',
+    title: 'Birthdays, Dinners & Private Gatherings',
+    type: 'Celebration',
+    capacity: '15 – 120 Guests',
+    priceLabel: 'Custom Menus',
+    description:
+      'Intimate family reunions, anniversary dinners, graduations, and lively poolside evening parties.',
+    features: ['Private Garden Setup', 'BBQ & Buffet Options', 'Sound System Support', 'Flexible Event Timings'],
+    image: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=80',
+  },
+];
+
+export const DEFAULT_GALLERY: GalleryItem[] = [
+  { id: 'gal-1', title: 'Main Pool & Kids Pool Deck', category: 'Grounds', image: '/images/hero-2.webp' },
+  { id: 'gal-2', title: 'Elevated Garden & Pool View', category: 'Grounds', image: '/images/hero-3.webp' },
+  { id: 'gal-3', title: 'Poolside Evening Gathering', category: 'Events', image: '/images/hero-4.webp' },
+  { id: 'gal-4', title: 'Jambula Official Services Banner', category: 'Grounds', image: '/images/hero-1.webp' },
+  { id: 'gal-5', title: 'Deluxe Poolside Room Interior', category: 'Rooms', image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80' },
+  { id: 'gal-6', title: 'Standard Double Room', category: 'Rooms', image: 'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=900&q=80' },
+  { id: 'gal-7', title: 'Baganda Chicken Luwombo', category: 'Dining', image: 'https://upload.wikimedia.org/wikipedia/commons/f/f4/Luwombo_served_with_matooke%2C_posho_and_chapatti.jpg' },
+  { id: 'gal-8', title: 'Roasted Chicken & Chips Platter', category: 'Dining', image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=80' },
+];
+
+export const DEFAULT_TESTIMONIALS: Testimonial[] = [
+  {
+    id: 'rev-1',
+    guestName: 'Grace Namukasa',
+    origin: 'Kampala, Uganda',
+    rating: 5,
+    avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=300&h=300&q=80',
+    comment:
+      'Such a peaceful hidden gem in Jinja! The swimming pool is spotless, the gardens are lush, and the staff made our family afternoon feel completely at home.',
+    approved: true,
+    createdAt: '2026-10-12',
+  },
+  {
+    id: 'rev-2',
+    guestName: 'David Okello',
+    origin: 'Entebbe, Uganda',
+    rating: 5,
+    avatar: 'https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?auto=format&fit=crop&w=300&h=300&q=80',
+    comment:
+      'We hosted our team retreat here and everyone praised the serene gardens, great service, and delicious grilled tilapia and luwombo. Can’t wait for the rooms to open!',
+    approved: true,
+    createdAt: '2026-11-03',
+  },
+  {
+    id: 'rev-3',
+    guestName: 'Beatrice Nambi',
+    origin: 'Jinja, Uganda',
+    rating: 5,
+    avatar: 'https://images.unsplash.com/photo-1561406636-b80293969660?auto=format&fit=crop&w=300&h=300&q=80',
+    comment:
+      'Warm hospitality from the moment we arrived. My favorite spot in Jinja for weekend swimming, fresh juice, and dinner with family and friends.',
+    approved: true,
+    createdAt: '2026-11-28',
+  },
+];
+
+export const DEFAULT_KNOWLEDGE: KnowledgeEntry[] = [
+  {
+    id: 'kb-1',
+    topic: 'Check-in & Check-out',
+    question: 'What are your check-in and check-out times?',
+    answer: 'Check-in begins at 2:00 PM and check-out is at 11:00 AM. Early check-in or late check-out can be requested subject to availability.',
+  },
+  {
+    id: 'kb-2',
+    topic: 'Swimming Pool',
+    question: 'Is the swimming pool open to non-residents?',
+    answer: 'Yes! Both residents and day guests can enjoy our spacious main swimming pool and dedicated children’s pool.',
+  },
+  {
+    id: 'kb-3',
+    topic: 'Cancellation Policy',
+    question: 'What is your cancellation policy?',
+    answer: 'Free cancellation or date changes up to 48 hours before arrival. For same-day changes, please call 0754 383 359 or 0772 221 673.',
+  },
+  {
+    id: 'kb-4',
+    topic: 'Mobile Money Payments',
+    question: 'Can I pay using MTN Mobile Money or Airtel Money?',
+    answer: 'Yes, we accept MTN Mobile Money, Airtel Money, and Pay at Hotel reservations. Enter your transaction reference during booking for quick confirmation.',
+  },
+];
+
+export const DEFAULT_BOOKINGS: Booking[] = [
+  {
+    id: 'bk-seed-1',
+    referenceCode: 'JCH-2026-1042',
+    guestName: 'Ronald Ssekandi',
+    guestPhone: '0772 554 190',
+    guestEmail: 'ronald.s@example.com',
+    roomId: 'room-deluxe',
+    roomName: 'Deluxe Poolside Room',
+    checkIn: '2026-12-26',
+    checkOut: '2026-12-28',
+    nights: 2,
+    guests: 2,
+    totalUgx: 520000,
+    paymentMethod: 'MTN Mobile Money',
+    transactionId: 'MTN291048271',
+    specialRequests: 'Quiet room facing the pool please.',
+    status: 'Pending',
+    createdAt: '2026-12-20T09:15:00Z',
+  },
+  {
+    id: 'bk-seed-2',
+    referenceCode: 'JCH-2026-1039',
+    guestName: 'Miriam Akello',
+    guestPhone: '0754 912 308',
+    guestEmail: 'miriam.a@example.com',
+    roomId: 'room-family',
+    roomName: 'Family Deluxe Room',
+    checkIn: '2026-12-29',
+    checkOut: '2027-01-01',
+    nights: 3,
+    guests: 4,
+    totalUgx: 1350000,
+    paymentMethod: 'Pay at Hotel',
+    specialRequests: 'Traveling with two children.',
+    status: 'Confirmed',
+    createdAt: '2026-12-19T14:40:00Z',
+  },
+];
+
+export const DEFAULT_MESSAGES: HotelMessage[] = [
+  {
+    id: 'msg-seed-1',
+    type: 'event',
+    name: 'Peter Kato',
+    email: 'peter.kato@example.com',
+    phone: '0782 400 112',
+    details: 'Interested in a poolside garden wedding reception for ~180 guests in March 2027.',
+    read: false,
+    createdAt: '2026-12-20T11:20:00Z',
+  },
+];
+
+export const JINJA_ATTRACTIONS = [
+  {
+    title: 'Source of the Nile',
+    distance: '15 min drive',
+    description: 'Take a scenic boat cruise to the legendary point where Africa’s longest river begins its journey north.',
+    image: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'White Water Rafting',
+    distance: '20 min drive',
+    description: 'Experience world-class Grade 5 rapids along the mighty Nile with certified river guides.',
+    image: 'https://images.unsplash.com/photo-1530866495561-507c9faab2ed?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Itanda Falls',
+    distance: '35 min drive',
+    description: 'Marvel at powerful cascading waterfalls, lush riverbanks, and peaceful picnic viewpoints.',
+    image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Bujagali & Craft Markets',
+    distance: '18 min drive',
+    description: 'Discover vibrant handmade baskets, Ugandan art, local coffee, and laid-back riverside cafes.',
+    image: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=80',
+  },
+];

@@ -1,0 +1,24 @@
+{
+  "name": "Jambula Country Hotel",
+  "short_name": "Jambula Hotel",
+  "description": "Luxury, serene country hotel and resort retreat in Jinja, Uganda. Book rooms, dining, conferences, and explore the Source of the Nile.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#052e23",
+  "theme_color": "#052e23",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/images/hero-2.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/hero-3.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}
