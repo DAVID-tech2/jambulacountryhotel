@@ -362,25 +362,25 @@ export const DEFAULT_MESSAGES: HotelMessage[] = [
 export const JINJA_ATTRACTIONS = [
   {
     title: 'Source of the Nile',
-    distance: '15–25 min from Bugembe',
-    description: 'Take a scenic boat cruise to the legendary point where Africa’s longest river begins its journey north (~8 km from Bugembe).',
+    distance: '15–25 min drive',
+    description: 'Take a scenic boat cruise to the legendary point where Africa’s longest river begins its journey north (~8 km away).',
     image: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=900&q=80',
   },
   {
     title: 'White Water Rafting',
-    distance: '30–40 min from Bugembe',
+    distance: '30–40 min drive',
     description: 'Experience world-class Grade 5 rapids along the mighty Nile departing from the Bujagali adventure bases (~16 km away).',
     image: 'https://images.unsplash.com/photo-1530866495561-507c9faab2ed?auto=format&fit=crop&w=900&q=80',
   },
   {
     title: 'Itanda Falls',
-    distance: '50–60 min from Bugembe',
+    distance: '50–60 min drive',
     description: 'Marvel at powerful cascading waterfalls, lush riverbanks, and peaceful picnic viewpoints along the Jinja–Kayunga road.',
     image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=900&q=80',
   },
   {
     title: 'Bujagali & Craft Markets',
-    distance: '30–40 min from Bugembe',
+    distance: '30–40 min drive',
     description: 'Discover vibrant handmade baskets, Ugandan art, local coffee, and laid-back riverside cafes near Bujagali.',
     image: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=80',
   },
