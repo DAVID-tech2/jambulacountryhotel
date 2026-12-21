@@ -89,8 +89,10 @@ const AdminLoginView: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-forest-950 px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white p-8 shadow-2xl">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-forest-950 via-[#073a2c] to-forest-900 px-4 py-12">
+      <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-gold-500/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-emerald-400/15 blur-3xl" />
+      <div className="relative w-full max-w-md rounded-3xl border border-white/25 bg-white/90 p-8 shadow-2xl backdrop-blur-xl">
         <div className="flex flex-col items-center text-center">
           <BrandLogo />
           <h1 className="mt-5 font-serif text-3xl font-bold text-forest-900">
@@ -212,6 +214,89 @@ export const AdminPage: React.FC = () => {
   const [kbQuestion, setKbQuestion] = useState('');
   const [kbAnswer, setKbAnswer] = useState('');
 
+  // Live AI Health & Test Console state
+  const API_BASE =
+    import.meta.env.VITE_API_BASE_URL || 'https://jambulacountryhotel.onrender.com';
+  const [healthStatus, setHealthStatus] = useState<{
+    status?: string;
+    firebaseConnected?: boolean;
+    imageKitConfigured?: boolean;
+    aiProviders?: { gemini?: boolean; groq?: boolean };
+  } | null>(null);
+  const [healthChecking, setHealthChecking] = useState(false);
+  const [aiTestPrompt, setAiTestPrompt] = useState('What meals do you serve at Jambula?');
+  const [aiTestReply, setAiTestReply] = useState<{ text: string; provider: string } | null>(null);
+  const [aiTesting, setAiTesting] = useState(false);
+
+  const checkBackendHealth = async () => {
+    setHealthChecking(true);
+    try {
+      const res = await fetch(`${API_BASE}/health`);
+      if (res.ok) {
+        const json = await res.json();
+        setHealthStatus(json);
+        notify('Backend & AI systems checked!');
+      } else {
+        notify('Could not reach backend health endpoint.');
+      }
+    } catch {
+      notify('Backend is waking up — try again in a few seconds.');
+    } finally {
+      setHealthChecking(false);
+    }
+  };
+
+  const runAiTest = async () => {
+    if (!aiTestPrompt.trim()) return;
+    setAiTesting(true);
+    setAiTestReply(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: aiTestPrompt, history: [] }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setAiTestReply({ text: json.reply, provider: json.provider || 'live-ai' });
+      } else {
+        setAiTestReply({ text: 'Backend returned an error. Check Render logs.', provider: 'error' });
+      }
+    } catch {
+      setAiTestReply({ text: 'Could not reach Render API right now.', provider: 'offline' });
+    } finally {
+      setAiTesting(false);
+    }
+  };
+
+  const exportBookingsCsv = () => {
+    const header = ['Reference', 'Guest', 'Phone', 'Email', 'Room', 'CheckIn', 'CheckOut', 'Nights', 'Guests', 'TotalUGX', 'PaymentMethod', 'TxnID', 'Status'];
+    const rows = data.bookings.map((b) => [
+      b.referenceCode,
+      `"${b.guestName.replace(/"/g, '""')}"`,
+      b.guestPhone,
+      b.guestEmail,
+      `"${b.roomName.replace(/"/g, '""')}"`,
+      b.checkIn,
+      b.checkOut,
+      b.nights,
+      b.guests,
+      b.totalUgx,
+      b.paymentMethod,
+      b.transactionId || '',
+      b.status,
+    ]);
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `jambula-bookings-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify('Bookings CSV exported!');
+  };
+
   const notify = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3500);
@@ -271,10 +356,10 @@ export const AdminPage: React.FC = () => {
   ];
 
   return (
-    <div className="flex min-h-screen bg-stone-100">
+    <div className="flex min-h-screen bg-gradient-to-br from-cream-100 via-emerald-50/40 to-stone-100">
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-forest-950 text-cream-100 transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/10 bg-forest-950/95 text-cream-100 backdrop-blur-xl transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -353,7 +438,7 @@ export const AdminPage: React.FC = () => {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3 sm:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/60 bg-white/75 px-4 py-3 shadow-sm backdrop-blur-xl sm:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -392,7 +477,7 @@ export const AdminPage: React.FC = () => {
                 ].map((kpi) => (
                   <div
                     key={kpi.label}
-                    className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
+                    className="rounded-2xl border border-white/70 bg-white/80 p-5 shadow-card backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-luxury"
                   >
                     <p className="text-xs font-bold uppercase tracking-wider text-stone-400">
                       {kpi.label}
@@ -453,7 +538,7 @@ export const AdminPage: React.FC = () => {
           {/* 2. BOOKINGS MANAGER */}
           {tab === 'bookings' && (
             <div className="space-y-4">
-              <div className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-2xl border border-white/70 bg-white/80 p-4 shadow-card backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative flex-1 max-w-sm">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                   <input
@@ -461,10 +546,10 @@ export const AdminPage: React.FC = () => {
                     value={bookingSearch}
                     onChange={(e) => setBookingSearch(e.target.value)}
                     placeholder="Search ref, guest, phone, MoMo ID..."
-                    className="w-full rounded-xl border border-stone-200 bg-cream-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-forest-700"
+                    className="w-full rounded-xl border border-stone-200 bg-white/90 py-2 pl-9 pr-3 text-sm outline-none focus:border-forest-700"
                   />
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {(['All', ...STATUS_OPTIONS] as const).map((s) => (
                     <button
                       key={s}
@@ -479,6 +564,13 @@ export const AdminPage: React.FC = () => {
                       {s}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={exportBookingsCsv}
+                    className="ml-1 rounded-full border border-forest-900/20 bg-forest-50 px-3 py-1 text-xs font-bold text-forest-900 hover:bg-forest-100"
+                  >
+                    Export CSV
+                  </button>
                 </div>
               </div>
 
@@ -1018,9 +1110,77 @@ export const AdminPage: React.FC = () => {
             </div>
           )}
 
-          {/* 9. AI KNOWLEDGE BASE */}
+          {/* 9. AI KNOWLEDGE BASE + LIVE AI CONSOLE */}
           {tab === 'ai' && (
             <div className="space-y-6">
+              {/* Live Backend & AI Health Console */}
+              <div className="rounded-2xl border border-white/60 bg-gradient-to-br from-forest-950 to-forest-900 p-6 text-white shadow-luxury">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-serif text-2xl font-bold text-white">
+                      Live AI System Monitor & Tester
+                    </h3>
+                    <p className="text-xs text-gold-200">
+                      Connected to: {API_BASE}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={checkBackendHealth}
+                    disabled={healthChecking}
+                    className="rounded-xl bg-gold-500 px-4 py-2 text-xs font-bold text-forest-950 hover:bg-gold-400 disabled:opacity-60"
+                  >
+                    {healthChecking ? 'Checking...' : 'Check System Health'}
+                  </button>
+                </div>
+
+                {healthStatus && (
+                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                    {[
+                      { label: 'API Server', ok: healthStatus.status === 'ok' },
+                      { label: 'Firebase DB', ok: Boolean(healthStatus.firebaseConnected) },
+                      { label: 'ImageKit CDN', ok: Boolean(healthStatus.imageKitConfigured) },
+                      { label: 'Gemini / Groq AI', ok: Boolean(healthStatus.aiProviders?.gemini || healthStatus.aiProviders?.groq) },
+                    ].map((s) => (
+                      <div key={s.label} className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+                        <span className="block text-cream-100/70">{s.label}</span>
+                        <span className={`font-bold ${s.ok ? 'text-emerald-300' : 'text-amber-300'}`}>
+                          {s.ok ? '● Connected' : '○ Check Config'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    value={aiTestPrompt}
+                    onChange={(e) => setAiTestPrompt(e.target.value)}
+                    placeholder="Ask your live AI receptionist a test question..."
+                    className="flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-cream-100/50 outline-none focus:border-gold-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={runAiTest}
+                    disabled={aiTesting}
+                    className="rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-forest-950 hover:bg-cream-100 disabled:opacity-60"
+                  >
+                    {aiTesting ? 'Testing AI...' : 'Test Live Reply'}
+                  </button>
+                </div>
+
+                {aiTestReply && (
+                  <div className="mt-4 rounded-xl border border-white/15 bg-white/10 p-4 text-sm backdrop-blur-sm">
+                    <span className="mb-1 inline-block rounded-full bg-gold-500/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-200">
+                      Provider: {aiTestReply.provider}
+                    </span>
+                    <p className="whitespace-pre-line leading-relaxed text-cream-100">
+                      {aiTestReply.text}
+                    </p>
+                  </div>
+                )}
+              </div>
+
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
