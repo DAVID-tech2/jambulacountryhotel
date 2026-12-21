@@ -87,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookNow }) => {
       {/* 2. Floating Pill Navigation Bar (deep forest-green border + subtle gold accent) */}
       <div className="mx-auto mt-3 max-w-7xl px-3 sm:px-6 lg:px-8">
         <div className="relative rounded-full bg-gradient-to-r from-[#052e23] via-[#eab93f] to-[#052e23] p-[2px] shadow-luxury">
-          <div className="flex items-center justify-between gap-3 rounded-full bg-white/98 px-4 py-2 backdrop-blur-md sm:px-6">
+          <div className="flex items-center justify-between gap-3 rounded-full bg-white px-4 py-2 sm:px-6">
             {/* Logo + vertical gold divider */}
             <a
               href="#home"
@@ -155,7 +155,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookNow }) => {
 
       {/* Mobile Dropdown */}
       {mobileOpen && (
-        <div className="mx-3 mt-2 rounded-3xl border border-[#eab93f]/50 bg-white/98 p-4 shadow-2xl backdrop-blur-md lg:hidden">
+        <div className="mx-3 mt-2 rounded-3xl border border-[#eab93f]/50 bg-white p-4 shadow-2xl lg:hidden">
           <div className="flex flex-col space-y-1">
             {NAV_LINKS.map((link) => (
               <a
