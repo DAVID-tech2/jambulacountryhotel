@@ -1,0 +1,501 @@
+rules_version = '2';
+
+// ===============================================================
+// Jambula Country Hotel — Cloud Firestore Security Rules
+// Firebase Project ID: jambulacountryhotel
+// ===============================================================
+//
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: site_settings
+// Document ID: main (singleton)
+// Fields:
+//   - hotelName: string (required, 1..120)
+//   - tagline: string (required, 0..200)
+//   - heroTitle: string (required, 0..200)
+//   - heroSubtitle: string (required, 0..400)
+//   - aboutHeading: string (required, 0..200)
+//   - aboutBody: string (required, 0..4000)
+//   - aboutBodySecondary: string (required, 0..4000)
+//   - phonePrimary: string (required, 0..40)
+//   - phoneSecondary: string (required, 0..40)
+//   - whatsappNumber: string (required, 0..30)
+//   - email: string (required, 0..120, valid email if non-empty)
+//   - address: string (required, 0..300)
+//   - mapsEmbedUrl: string (required, 0..2000)
+//   - directionsUrl: string (required, 0..2000)
+//   - checkInTime: string (required, 0..40)
+//   - checkOutTime: string (required, 0..40)
+//   - mtnMerchantCode: string (required, 0..60)
+//   - airtelMerchantCode: string (required, 0..60)
+//   - usdRate: number (required, > 0 and <= 100000)
+//   - heroSlides: list (required, max 20)
+//   - featuredBannerImage: string (required, 0..2000)
+//   - socialFacebook: string (required, 0..500)
+//   - socialInstagram: string (required, 0..500)
+//   - socialTiktok: string (required, 0..500)
+//
+// Collection: rooms
+// Document ID: string (room id)
+// Fields:
+//   - id: string (required, immutable on update, 1..100)
+//   - name: string (required, 1..120)
+//   - category: string (required, enum: Standard, Deluxe, Suite, Family)
+//   - priceUgx: number (required, >= 0 and <= 100000000)
+//   - maxGuests: number (required, >= 1 and <= 50)
+//   - bedType: string (required, 1..100)
+//   - sizeSqm: number (required, > 0 and <= 2000)
+//   - available: bool (required)
+//   - featured: bool (optional)
+//   - description: string (required, 0..3000)
+//   - amenities: list (required, max 40)
+//   - images: list (required, max 20)
+//
+// Collection: menu_items
+// Document ID: string (menu item id)
+// Fields:
+//   - id: string (required, immutable on update, 1..100)
+//   - name: string (required, 1..120)
+//   - category: string (required, enum: Breakfast, Main Dishes, Grill, Drinks)
+//   - priceUgx: number (required, >= 0 and <= 10000000)
+//   - description: string (required, 0..1000)
+//   - image: string (optional, 0..2000)
+//   - featured: bool (optional)
+//
+// Collection: events
+// Document ID: string (event package id)
+// Fields:
+//   - id: string (required, immutable on update, 1..100)
+//   - title: string (required, 1..150)
+//   - type: string (required, enum: Wedding, Conference, Celebration, Retreat)
+//   - capacity: string (required, 1..100)
+//   - priceLabel: string (required, 1..100)
+//   - description: string (required, 0..3000)
+//   - features: list (required, max 30)
+//   - image: string (required, 0..2000)
+//
+// Collection: gallery
+// Document ID: string (gallery item id)
+// Fields:
+//   - id: string (required, immutable on update, 1..100)
+//   - title: string (required, 1..150)
+//   - category: string (required, enum: Rooms, Grounds, Dining, Events)
+//   - image: string (required, 1..2000)
+//
+// Collection: ai_knowledge_base
+// Document ID: string (entry id)
+// Fields:
+//   - id: string (required, immutable on update, 1..100)
+//   - topic: string (required, 1..120)
+//   - question: string (required, 1..500)
+//   - answer: string (required, 1..4000)
+//
+// Collection: testimonials
+// Document ID: string (e.g. rev-{timestamp})
+// Fields:
+//   - id: string (required, immutable on update, 1..100)
+//   - guestName: string (required, 1..120)
+//   - origin: string (required, 0..120)
+//   - rating: number (required, >= 1 and <= 5)
+//   - comment: string (required, 1..2000)
+//   - avatar: string (optional, 0..2000)
+//   - approved: bool (required; MUST be false on public create)
+//   - createdAt: string (required, immutable on update, 10..40)
+//
+// Collection: bookings
+// Document ID: auto-generated or string
+// Fields:
+//   - id: string (required, immutable on update, 1..100)
+//   - referenceCode: string (required, immutable on update, 1..50)
+//   - guestName: string (required, 1..120)
+//   - guestPhone: string (required, 5..30)
+//   - guestEmail: string (required, 0..120, valid email if non-empty)
+//   - roomId: string (required, 1..100)
+//   - roomName: string (required, 1..120)
+//   - checkIn: string (required, 8..40)
+//   - checkOut: string (required, 8..40)
+//   - nights: number (required, >= 1 and <= 365)
+//   - guests: number (required, >= 1 and <= 50)
+//   - totalUgx: number (required, >= 0 and <= 500000000)
+//   - paymentMethod: string (required, enum: Pay at Hotel, MTN Mobile Money, Airtel Money)
+//   - transactionId: string (optional, 0..100)
+//   - specialRequests: string (optional, 0..1000)
+//   - status: string (required; MUST be 'Pending' on public create;
+//     enum: Pending, Confirmed, Checked-In, Completed, Cancelled)
+//   - createdAt: string (required, immutable on update, 10..40)
+//
+// Collection: messages
+// Document ID: auto-generated or string
+// Fields:
+//   - id: string (required, immutable on update, 1..100)
+//   - type: string (required, immutable on update,
+//     enum: contact, dining, event, newsletter, ai_lead, waitlist)
+//   - name: string (required, 0..120)
+//   - email: string (required, 0..120, valid email if non-empty)
+//   - phone: string (required, 0..30)
+//   - details: string (required, 1..4000)
+//   - read: bool (required; MUST be false on public create)
+//   - createdAt: string (required, immutable on update, 10..40)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      // Currently trusts any authenticated Firebase Auth user in this project
+      // (appropriate when admin accounts are created manually in Firebase
+      // Console -> Authentication -> Users with public self-signup disabled).
+      //
+      // Production hardening recommendation:
+      // Restrict to a custom claim and/or verified email allowlist, e.g.:
+      //   return isAuthenticated()
+      //     && request.auth.token.email_verified == true
+      //     && request.auth.token.admin == true;
+      // or:
+      //   return isAuthenticated()
+      //     && request.auth.token.email_verified == true
+      //     && request.auth.token.email in ['admin@jambulacountryhotel.com'];
+      return isAuthenticated();
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validString(data, field, minLen, maxLen) {
+      return data[field] is string
+        && data[field].size() >= minLen
+        && data[field].size() <= maxLen;
+    }
+
+    function validOptionalString(data, field, minLen, maxLen) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].size() >= minLen
+            && data[field].size() <= maxLen);
+    }
+
+    function validOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidEmailOrEmpty(data, field) {
+      return data[field] is string
+        && data[field].size() <= 120
+        && (data[field].size() == 0 || isValidEmail(data[field]));
+    }
+
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators (used in BOTH create and update)
+    // ===============================================================
+
+    function isValidSiteSettings(data) {
+      let allowed = [
+        'hotelName', 'tagline', 'heroTitle', 'heroSubtitle',
+        'aboutHeading', 'aboutBody', 'aboutBodySecondary',
+        'phonePrimary', 'phoneSecondary', 'whatsappNumber',
+        'email', 'address', 'mapsEmbedUrl', 'directionsUrl',
+        'checkInTime', 'checkOutTime',
+        'mtnMerchantCode', 'airtelMerchantCode', 'usdRate',
+        'heroSlides', 'featuredBannerImage',
+        'socialFacebook', 'socialInstagram', 'socialTiktok'
+      ];
+      return hasOnlyAllowedFields(allowed)
+        && hasRequiredFields(allowed)
+        && validString(data, 'hotelName', 1, 120)
+        && validString(data, 'tagline', 0, 200)
+        && validString(data, 'heroTitle', 0, 200)
+        && validString(data, 'heroSubtitle', 0, 400)
+        && validString(data, 'aboutHeading', 0, 200)
+        && validString(data, 'aboutBody', 0, 4000)
+        && validString(data, 'aboutBodySecondary', 0, 4000)
+        && validString(data, 'phonePrimary', 0, 40)
+        && validString(data, 'phoneSecondary', 0, 40)
+        && validString(data, 'whatsappNumber', 0, 30)
+        && isValidEmailOrEmpty(data, 'email')
+        && validString(data, 'address', 0, 300)
+        && validString(data, 'mapsEmbedUrl', 0, 2000)
+        && validString(data, 'directionsUrl', 0, 2000)
+        && validString(data, 'checkInTime', 0, 40)
+        && validString(data, 'checkOutTime', 0, 40)
+        && validString(data, 'mtnMerchantCode', 0, 60)
+        && validString(data, 'airtelMerchantCode', 0, 60)
+        && data.usdRate is number && data.usdRate > 0 && data.usdRate <= 100000
+        && isValidList(data.heroSlides, 20)
+        && validString(data, 'featuredBannerImage', 0, 2000)
+        && validString(data, 'socialFacebook', 0, 500)
+        && validString(data, 'socialInstagram', 0, 500)
+        && validString(data, 'socialTiktok', 0, 500);
+    }
+
+    function isValidRoom(data) {
+      let required = [
+        'id', 'name', 'category', 'priceUgx', 'maxGuests',
+        'bedType', 'sizeSqm', 'available', 'description',
+        'amenities', 'images'
+      ];
+      let allowed = [
+        'id', 'name', 'category', 'priceUgx', 'maxGuests',
+        'bedType', 'sizeSqm', 'available', 'featured', 'description',
+        'amenities', 'images'
+      ];
+      return hasOnlyAllowedFields(allowed)
+        && hasRequiredFields(required)
+        && validString(data, 'id', 1, 100)
+        && validString(data, 'name', 1, 120)
+        && data.category in ['Standard', 'Deluxe', 'Suite', 'Family']
+        && data.priceUgx is number && data.priceUgx >= 0 && data.priceUgx <= 100000000
+        && data.maxGuests is number && data.maxGuests >= 1 && data.maxGuests <= 50
+        && validString(data, 'bedType', 1, 100)
+        && data.sizeSqm is number && data.sizeSqm > 0 && data.sizeSqm <= 2000
+        && data.available is bool
+        && validOptionalBool(data, 'featured')
+        && validString(data, 'description', 0, 3000)
+        && isValidList(data.amenities, 40)
+        && isValidList(data.images, 20);
+    }
+
+    function isValidMenuItem(data) {
+      let required = ['id', 'name', 'category', 'priceUgx', 'description'];
+      let allowed = ['id', 'name', 'category', 'priceUgx', 'description', 'image', 'featured'];
+      return hasOnlyAllowedFields(allowed)
+        && hasRequiredFields(required)
+        && validString(data, 'id', 1, 100)
+        && validString(data, 'name', 1, 120)
+        && data.category in ['Breakfast', 'Main Dishes', 'Grill', 'Drinks']
+        && data.priceUgx is number && data.priceUgx >= 0 && data.priceUgx <= 10000000
+        && validString(data, 'description', 0, 1000)
+        && validOptionalString(data, 'image', 0, 2000)
+        && validOptionalBool(data, 'featured');
+    }
+
+    function isValidEvent(data) {
+      let required = [
+        'id', 'title', 'type', 'capacity', 'priceLabel',
+        'description', 'features', 'image'
+      ];
+      return hasOnlyAllowedFields(required)
+        && hasRequiredFields(required)
+        && validString(data, 'id', 1, 100)
+        && validString(data, 'title', 1, 150)
+        && data.type in ['Wedding', 'Conference', 'Celebration', 'Retreat']
+        && validString(data, 'capacity', 1, 100)
+        && validString(data, 'priceLabel', 1, 100)
+        && validString(data, 'description', 0, 3000)
+        && isValidList(data.features, 30)
+        && validString(data, 'image', 0, 2000);
+    }
+
+    function isValidGalleryItem(data) {
+      let required = ['id', 'title', 'category', 'image'];
+      return hasOnlyAllowedFields(required)
+        && hasRequiredFields(required)
+        && validString(data, 'id', 1, 100)
+        && validString(data, 'title', 1, 150)
+        && data.category in ['Rooms', 'Grounds', 'Dining', 'Events']
+        && validString(data, 'image', 1, 2000);
+    }
+
+    function isValidKnowledgeEntry(data) {
+      let required = ['id', 'topic', 'question', 'answer'];
+      return hasOnlyAllowedFields(required)
+        && hasRequiredFields(required)
+        && validString(data, 'id', 1, 100)
+        && validString(data, 'topic', 1, 120)
+        && validString(data, 'question', 1, 500)
+        && validString(data, 'answer', 1, 4000);
+    }
+
+    function isValidTestimonial(data) {
+      let required = ['id', 'guestName', 'origin', 'rating', 'comment', 'approved', 'createdAt'];
+      let allowed = ['id', 'guestName', 'origin', 'rating', 'comment', 'avatar', 'approved', 'createdAt'];
+      return hasOnlyAllowedFields(allowed)
+        && hasRequiredFields(required)
+        && validString(data, 'id', 1, 100)
+        && validString(data, 'guestName', 1, 120)
+        && validString(data, 'origin', 0, 120)
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && validString(data, 'comment', 1, 2000)
+        && validOptionalString(data, 'avatar', 0, 2000)
+        && data.approved is bool
+        && validString(data, 'createdAt', 10, 40);
+    }
+
+    function isValidBooking(data) {
+      let required = [
+        'id', 'referenceCode', 'guestName', 'guestPhone', 'guestEmail',
+        'roomId', 'roomName', 'checkIn', 'checkOut', 'nights', 'guests',
+        'totalUgx', 'paymentMethod', 'status', 'createdAt'
+      ];
+      let allowed = [
+        'id', 'referenceCode', 'guestName', 'guestPhone', 'guestEmail',
+        'roomId', 'roomName', 'checkIn', 'checkOut', 'nights', 'guests',
+        'totalUgx', 'paymentMethod', 'transactionId', 'specialRequests',
+        'status', 'createdAt'
+      ];
+      return hasOnlyAllowedFields(allowed)
+        && hasRequiredFields(required)
+        && validString(data, 'id', 1, 100)
+        && validString(data, 'referenceCode', 1, 50)
+        && validString(data, 'guestName', 1, 120)
+        && validString(data, 'guestPhone', 5, 30)
+        && isValidEmailOrEmpty(data, 'guestEmail')
+        && validString(data, 'roomId', 1, 100)
+        && validString(data, 'roomName', 1, 120)
+        && validString(data, 'checkIn', 8, 40)
+        && validString(data, 'checkOut', 8, 40)
+        && data.nights is number && data.nights >= 1 && data.nights <= 365
+        && data.guests is number && data.guests >= 1 && data.guests <= 50
+        && data.totalUgx is number && data.totalUgx >= 0 && data.totalUgx <= 500000000
+        && data.paymentMethod in ['Pay at Hotel', 'MTN Mobile Money', 'Airtel Money']
+        && validOptionalString(data, 'transactionId', 0, 100)
+        && validOptionalString(data, 'specialRequests', 0, 1000)
+        && data.status in ['Pending', 'Confirmed', 'Checked-In', 'Completed', 'Cancelled']
+        && validString(data, 'createdAt', 10, 40);
+    }
+
+    function isValidMessage(data) {
+      let required = ['id', 'type', 'name', 'email', 'phone', 'details', 'read', 'createdAt'];
+      return hasOnlyAllowedFields(required)
+        && hasRequiredFields(required)
+        && validString(data, 'id', 1, 100)
+        && data.type in ['contact', 'dining', 'event', 'newsletter', 'ai_lead', 'waitlist']
+        && validString(data, 'name', 0, 120)
+        && isValidEmailOrEmpty(data, 'email')
+        && validString(data, 'phone', 0, 30)
+        && validString(data, 'details', 1, 4000)
+        && data.read is bool
+        && validString(data, 'createdAt', 10, 40);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Site Settings (singleton document: main)
+    match /site_settings/main {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidSiteSettings(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 2. Rooms catalog
+    match /rooms/{roomId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidRoom(request.resource.data);
+      allow update: if isAdmin()
+        && isValidRoom(request.resource.data)
+        && areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 3. Restaurant menu items
+    match /menu_items/{itemId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidMenuItem(request.resource.data);
+      allow update: if isAdmin()
+        && isValidMenuItem(request.resource.data)
+        && areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 4. Event & conference packages
+    match /events/{eventId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidEvent(request.resource.data);
+      allow update: if isAdmin()
+        && isValidEvent(request.resource.data)
+        && areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 5. Photo gallery
+    match /gallery/{itemId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidGalleryItem(request.resource.data);
+      allow update: if isAdmin()
+        && isValidGalleryItem(request.resource.data)
+        && areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 6. AI concierge knowledge base
+    match /ai_knowledge_base/{entryId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidKnowledgeEntry(request.resource.data);
+      allow update: if isAdmin()
+        && isValidKnowledgeEntry(request.resource.data)
+        && areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 7. Guest testimonials (moderated)
+    // Public may read only approved reviews (or admin reads all).
+    // Public create MUST set approved == false so reviews cannot auto-publish.
+    match /testimonials/{testimonialId} {
+      allow read: if resource.data.approved == true || isAdmin();
+      allow create: if isValidTestimonial(request.resource.data)
+        && (request.resource.data.approved == false || isAdmin());
+      allow update: if isAdmin()
+        && isValidTestimonial(request.resource.data)
+        && areImmutableFieldsUnchanged(['id', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // 8. Guest bookings (contains PII — guestPhone, guestEmail)
+    // Public create only with status == 'Pending'; admin-only read/update/delete.
+    match /bookings/{bookingId} {
+      allow read: if isAdmin();
+      allow create: if isValidBooking(request.resource.data)
+        && (request.resource.data.status == 'Pending' || isAdmin());
+      allow update: if isAdmin()
+        && isValidBooking(request.resource.data)
+        && areImmutableFieldsUnchanged(['id', 'referenceCode', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // 9. Inquiries & messages (contains PII — email, phone)
+    // Public create only with read == false; admin-only read/update/delete.
+    match /messages/{messageId} {
+      allow read: if isAdmin();
+      allow create: if isValidMessage(request.resource.data)
+        && (request.resource.data.read == false || isAdmin());
+      allow update: if isAdmin()
+        && isValidMessage(request.resource.data)
+        && areImmutableFieldsUnchanged(['id', 'type', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Default deny all other collections and paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

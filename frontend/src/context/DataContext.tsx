@@ -11,6 +11,7 @@ import {
   onSnapshot,
   query,
   orderBy,
+  where,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../lib/firebase';
 import {
@@ -132,17 +133,24 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           { name: 'menu_items', apply: (items) => items.length && setMenu(items) },
           { name: 'events', apply: (items) => items.length && setEvents(items) },
           { name: 'gallery', apply: (items) => items.length && setGallery(items) },
-          { name: 'testimonials', apply: (items) => items.length && setTestimonials(items) },
           { name: 'ai_knowledge_base', apply: (items) => items.length && setKnowledgeBase(items) },
         ];
-        await Promise.all(
-          collections.map(async (c) => {
+        await Promise.all([
+          ...collections.map(async (c) => {
             const snap = await getDocs(collection(firestore, c.name));
             if (!snap.empty) {
               c.apply(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
             }
-          })
-        );
+          }),
+          // Testimonials rule requires public reads to filter by approved == true
+          getDocs(query(collection(firestore, 'testimonials'), where('approved', '==', true)))
+            .then((snap) => {
+              if (!snap.empty) {
+                setTestimonials(snap.docs.map((d) => ({ ...d.data(), id: d.id } as Testimonial)));
+              }
+            })
+            .catch(() => {}),
+        ]);
       } catch (err) {
         console.warn('Firestore initial hydrate fell back to defaults:', err);
       } finally {
