@@ -58,9 +58,24 @@ export const AIReceptionistWidget: React.FC<AIReceptionistWidgetProps> = ({
     }
   }, [messages, loading, open]);
 
-  // Grounded local RAG fallback using live CMS/Firestore state
+  // Grounded conversational fallback using live CMS/Firestore state
   const generateLocalGroundedReply = (query: string): string => {
-    const q = query.toLowerCase();
+    const q = query.toLowerCase().trim();
+    if (/\b(how are you|how r u|how're you|how are u|how is it going|how do you do)\b/.test(q)) {
+      return `I'm doing wonderfully, thank you for asking! It's always a pleasure chatting with our guests. How are you doing today, and how can I help make your time in Jinja special?`;
+    }
+    if (/^(hi|hello|hey|good morning|good afternoon|good evening|greetings)\b/.test(q)) {
+      return `Hello and a warm welcome to ${settings.hotelName}! I'm right here to help — feel free to ask about our swimming pool, restaurant, events, upcoming rooms, or things to explore in Jinja.`;
+    }
+    if (/\b(thank you|thanks|appreciate)\b/.test(q)) {
+      return `You're very welcome! Always happy to help. You can also reach our reception desk anytime on ${settings.phonePrimary} or ${settings.phoneSecondary}.`;
+    }
+    if (/\b(who are you|your name|what can you do)\b/.test(q)) {
+      return `I'm your ${settings.hotelName} Receptionist — here to answer questions naturally about our dining, swimming pool, gardens, events, upcoming rooms, and local tips for Jinja!`;
+    }
+    if (/\b(bye|goodbye|see you|later)\b/.test(q)) {
+      return `Take care and have a wonderful day! We hope to welcome you soon at ${settings.hotelName}.`;
+    }
     if (q.includes('rate') || q.includes('price') || q.includes('room') || q.includes('cost')) {
       const list = rooms
         .map((r) => `• ${r.name}: Coming Soon (expected ${formatMoney(r.priceUgx, 'UGX')} / night)`)

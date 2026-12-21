@@ -95,7 +95,7 @@ export const RoomsSection: React.FC<RoomsSectionProps> = () => {
                 Good News — Our Grounds Are Open Today!
               </p>
               <p className="mt-0.5 text-xs text-cream-100/85 sm:text-sm">
-                Enjoy our <strong>Swimming Pool</strong>, <strong>Restaurant & Bar</strong>, <strong>Lush Gardens</strong>, and <strong>Events Space</strong> right now while our guest rooms put on the final touches.
+                Enjoy our <strong>Swimming Pool</strong>, <strong>Restaurant</strong>, <strong>Lush Gardens</strong>, and <strong>Events Space</strong> right now while our guest rooms put on the final touches.
               </p>
             </div>
           </div>

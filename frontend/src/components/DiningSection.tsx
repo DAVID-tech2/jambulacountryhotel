@@ -40,7 +40,7 @@ export const DiningSection: React.FC = () => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.26em] text-gold-600">
-            Restaurant & Bar
+            Restaurant & Dining
           </p>
           <h2 className="mt-2 font-serif text-3xl font-bold text-forest-900 sm:text-5xl">
             Fresh Flavours of Uganda

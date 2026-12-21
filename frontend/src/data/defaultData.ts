@@ -205,7 +205,7 @@ export const DEFAULT_EVENTS: EventPackage[] = [
     priceLabel: 'Custom Packages',
     description:
       'Exchange vows on manicured green lawns and celebrate under the stars beside our illuminated swimming pool.',
-    features: ['Dedicated Lawn & Pool Deck', 'Bridal Suite Preparation Room', 'Catering & Bar Service', 'Evening Lighting & Power Backup'],
+    features: ['Dedicated Lawn & Pool Deck', 'Bridal Suite Preparation Room', 'Catering & Refreshments Service', 'Evening Lighting & Power Backup'],
     image: '/images/hero-4.webp',
   },
   {

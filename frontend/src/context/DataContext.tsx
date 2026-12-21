@@ -39,7 +39,7 @@ import type {
   HotelMessage,
 } from '../types';
 
-const STORAGE_KEY = 'jambula_hotel_state_v5';
+const STORAGE_KEY = 'jambula_hotel_state_v6';
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL || 'https://jambulacountryhotel.onrender.com';
 

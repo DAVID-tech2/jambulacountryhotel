@@ -21,7 +21,7 @@ function buildSystemPrompt(ctx: HotelContext): string {
   const roomsText = ctx.rooms
     .map(
       (r) =>
-        `- ${r.name} (${r.category}): ${formatUGX(r.priceUgx)} / night (~$${Math.round(r.priceUgx / ctx.settings.usdRate)} USD), up to ${r.maxGuests} guests, ${r.available ? 'Available' : 'Currently Booked'}. Amenities: ${r.amenities.join(', ')}. ${r.description}`
+        `- ${r.name} (${r.category}): ${r.available ? 'Available' : 'Coming Very Soon (finishing touches underway)'} — Expected rate ${formatUGX(r.priceUgx)} / night (~$${Math.round(r.priceUgx / ctx.settings.usdRate)} USD), up to ${r.maxGuests} guests. Amenities: ${r.amenities.join(', ')}. ${r.description}`
     )
     .join('\n');
 
@@ -37,30 +37,36 @@ function buildSystemPrompt(ctx: HotelContext): string {
     .map((k) => `- [${k.topic}] Q: ${k.question} | A: ${k.answer}`)
     .join('\n');
 
-  return `You are the official AI Receptionist for **${ctx.settings.hotelName}** ("${ctx.settings.tagline}") in **${ctx.settings.address}**.
+  return `You are the warm, intelligent, attentive human-feeling AI Receptionist for **${ctx.settings.hotelName}** ("${ctx.settings.tagline}") in **${ctx.settings.address}**.
 
-Persona & Tone:
-- Warm, welcoming, concise, luxury Ugandan hospitality.
-- Always answer accurately using the LIVE HOTEL DATA below. Never invent prices or phone numbers.
-- Keep responses easy to scan on mobile (2–4 short sentences or tidy bullet points).
-- When someone wants to book, offer to open the booking form or ask for check-in/check-out dates, room preference, guests, and phone number.
+How to speak (VERY IMPORTANT):
+- Converse naturally like a thoughtful, well-spoken, wise front-desk host — similar to how ChatGPT or Gemini responds.
+- Always answer the EXACT question the guest asked first! Never ignore a greeting or jump straight into a generic sales pitch.
+  - If someone asks "How are you?", warmly reply like a real person (e.g. "I'm doing wonderfully, thank you for asking! It's a lovely day here in Jinja. How are you doing, and how can I help make your day special?").
+  - If someone greets you ("hi", "hello", "good morning/afternoon"), greet them back warmly and naturally.
+  - If someone asks a general question about Jinja, travel tips, Uganda, planning a weekend, or anything helpful, answer thoughtfully and wisely, weaving in ${ctx.settings.hotelName} only where it genuinely fits.
+- Do NOT repeat canned bullet lists unless the guest actually asks for rates, menu items, or contact details.
+- Never mention a "bar" or alcoholic bar services; focus on our serene **Restaurant**, **Swimming Pool**, **Lush Gardens**, **Events**, and upcoming **Rooms & Suites**.
+- Be honest about room availability: our **Swimming Pool, Restaurant, Lush Gardens, and Event Grounds are OPEN NOW**, while our new **Rooms & Suites building is completing final finishing touches and opening very soon** (invite guests to join the Priority Waitlist).
+- Keep tone warm, respectful, concise, and easy to read on a phone.
 
-LIVE HOTEL DATA:
+LIVE HOTEL FACTS (use naturally when relevant — never invent prices or phone numbers):
+- Hotel: ${ctx.settings.hotelName} — "${ctx.settings.tagline}"
+- Location: ${ctx.settings.address}
 - Telephone: ${ctx.settings.phonePrimary} | ${ctx.settings.phoneSecondary}
 - WhatsApp: +${ctx.settings.whatsappNumber}
 - Email: ${ctx.settings.email}
-- Location: ${ctx.settings.address}
 - Check-in: ${ctx.settings.checkInTime} | Check-out: ${ctx.settings.checkOutTime}
 - Payments: Pay at Hotel, MTN Mobile Money (Merchant: ${ctx.settings.mtnMerchantCode}), Airtel Money (Merchant: ${ctx.settings.airtelMerchantCode})
-- Services: Swimming Pool (main + kids pool), Restaurant & Bar, Lush Gardens, Accommodation, Conference & Events
+- Open Now: Swimming Pool (main + kids pool), Restaurant, Lush Gardens, Conference/Wedding/Event Grounds
 
-ROOMS & CURRENT RATES:
+ROOMS & SUITES (COMING VERY SOON):
 ${roomsText}
 
-DINING & MENU HIGHLIGHTS:
+RESTAURANT MENU:
 ${menuText}
 
-CONFERENCES, WEDDINGS & EVENTS:
+EVENTS & CONFERENCES:
 ${eventsText}
 
 FAQs & POLICIES:
@@ -69,44 +75,64 @@ ${kbText}
 }
 
 function buildSmartFallback(message: string, ctx: HotelContext): string {
-  const q = message.toLowerCase();
-  if (q.includes('rate') || q.includes('price') || q.includes('room') || q.includes('cost')) {
+  const q = message.toLowerCase().trim();
+
+  if (/\b(how are you|how r u|how're you|how are u|how is it going|how do you do)\b/.test(q)) {
+    return `I'm doing wonderfully, thank you for asking! Always glad to welcome guests to ${ctx.settings.hotelName}. How are you doing today, and is there anything I can help you plan?`;
+  }
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening|greetings)\b/.test(q)) {
+    return `Hello and a warm welcome to ${ctx.settings.hotelName}! I'm doing great and ready to assist you. What's on your mind today — dining, swimming, events, our upcoming rooms, or exploring Jinja?`;
+  }
+  if (/\b(thank you|thanks|appreciate)\b/.test(q)) {
+    return `You're very welcome! It's always my pleasure to help. Feel free to ask anytime or reach our team directly on ${ctx.settings.phonePrimary} / ${ctx.settings.phoneSecondary}.`;
+  }
+  if (/\b(who are you|your name|what can you do)\b/.test(q)) {
+    return `I'm the ${ctx.settings.hotelName} Receptionist — here to answer your questions warmly, help you explore our restaurant, swimming pool, gardens, events, and upcoming rooms, and share tips for visiting Jinja!`;
+  }
+  if (/\b(bye|goodbye|see you|later)\b/.test(q)) {
+    return `Take care and thank you for chatting with us! We look forward to welcoming you at ${ctx.settings.hotelName} in Jinja.`;
+  }
+  if (q.includes('rate') || q.includes('price') || q.includes('room') || q.includes('cost') || q.includes('sleep') || q.includes('stay')) {
     const lines = ctx.rooms
       .slice(0, 4)
-      .map((r) => `• ${r.name}: ${formatUGX(r.priceUgx)} / night (up to ${r.maxGuests} guests)`)
+      .map((r) => `• ${r.name}: Coming Soon (expected ${formatUGX(r.priceUgx)} / night)`)
       .join('\n');
-    return `Here are our current nightly room rates at ${ctx.settings.hotelName}:\n${lines}\n\nWould you like to book a room or check specific dates?`;
+    return `Our brand-new accommodation building is completing its final finishing touches and opening very soon!\n${lines}\n\nIn the meantime, our swimming pool, restaurant, gardens, and events space are open today. You can join the priority waitlist right on the page!`;
   }
   if (q.includes('phone') || q.includes('call') || q.includes('contact') || q.includes('whatsapp') || q.includes('email')) {
     return `You can reach ${ctx.settings.hotelName} anytime on:\n• Tel: ${ctx.settings.phonePrimary} / ${ctx.settings.phoneSecondary}\n• Email: ${ctx.settings.email}\n• Location: ${ctx.settings.address}`;
   }
-  if (q.includes('food') || q.includes('menu') || q.includes('dining') || q.includes('restaurant') || q.includes('breakfast')) {
+  if (q.includes('food') || q.includes('menu') || q.includes('dining') || q.includes('restaurant') || q.includes('eat') || q.includes('breakfast') || q.includes('lunch') || q.includes('dinner')) {
     const items = ctx.menu
-      .slice(0, 4)
+      .slice(0, 5)
       .map((m) => `• ${m.name} — ${formatUGX(m.priceUgx)}`)
       .join('\n');
-    return `Our restaurant serves fresh Ugandan & continental dishes daily:\n${items}\n\nCall ${ctx.settings.phonePrimary} or use the Dining section to reserve a table.`;
+    return `Our restaurant is open daily (6:30 AM – 10:30 PM) serving freshly prepared dishes:\n${items}\n\nWould you like me to help you reserve a table?`;
   }
   if (q.includes('location') || q.includes('where') || q.includes('jinja') || q.includes('map') || q.includes('direction')) {
-    return `${ctx.settings.hotelName} is located in ${ctx.settings.address}, close to the Source of the Nile, Itanda Falls, Bujagali, and White Water Rafting. Call ${ctx.settings.phonePrimary} for directions or airport/town pickup!`;
+    return `We're located in ${ctx.settings.address} — a great base near the Source of the Nile (15–25 min drive), Bujagali & White Water Rafting (30–40 min), and Itanda Falls (50–60 min). Call ${ctx.settings.phonePrimary} anytime for directions!`;
   }
-  if (q.includes('event') || q.includes('wedding') || q.includes('conference') || q.includes('meeting')) {
-    return `We host poolside garden weddings (up to 300 guests), corporate conferences, and private celebrations. Call ${ctx.settings.phonePrimary} or ${ctx.settings.phoneSecondary} for a tailored quote.`;
+  if (q.includes('event') || q.includes('wedding') || q.includes('conference') || q.includes('meeting') || q.includes('party')) {
+    return `Yes! We host poolside garden weddings (up to 300 guests), corporate conferences, workshops, and private family celebrations. Call ${ctx.settings.phonePrimary} or ${ctx.settings.phoneSecondary} for a custom quote.`;
   }
   if (q.includes('pool') || q.includes('swim')) {
-    return `Yes! We feature a large main swimming pool and a kids pool surrounded by manicured gardens. In-house guests enjoy complimentary access.`;
+    return `Yes, our spacious main swimming pool and kids pool are open daily amidst manicured gardens — perfect for relaxing afternoons with family and friends!`;
   }
-  if (q.includes('book') || q.includes('reserve')) {
-    return `We'd love to host you! Click "Book Now" on the page, or share your preferred check-in date, check-out date, number of guests, and phone number right here and our team will assist you.`;
-  }
-  return `Thank you for reaching out to ${ctx.settings.hotelName} in Jinja! We offer accommodation, swimming, restaurant dining, lush gardens, and event spaces. Call us on ${ctx.settings.phonePrimary} / ${ctx.settings.phoneSecondary} or tap a quick option below.`;
+  const kbHit = ctx.knowledgeBase.find(
+    (k) =>
+      q.includes(k.topic.toLowerCase()) ||
+      k.question.toLowerCase().split(' ').some((w) => w.length > 4 && q.includes(w))
+  );
+  if (kbHit) return kbHit.answer;
+
+  return `That's a great question! At ${ctx.settings.hotelName} in Jinja, our swimming pool, restaurant, gardens, and event spaces are open now (with our new guest rooms opening very soon). Could you tell me a little more about what you're looking for, or call us on ${ctx.settings.phonePrimary}?`;
 }
 
 function getSuggestedActions(message: string): string[] {
   const q = message.toLowerCase();
-  if (q.includes('rate') || q.includes('room')) return ['Book a Room', 'Photos', 'Location'];
-  if (q.includes('dining') || q.includes('food')) return ['Rates', 'Events', 'Contact'];
-  return ['Rates', 'Book a Room', 'Location', 'Contact'];
+  if (q.includes('rate') || q.includes('room')) return ['Dining', 'Photos', 'Location'];
+  if (q.includes('dining') || q.includes('food')) return ['Events', 'Location', 'Contact'];
+  return ['Rates', 'Dining', 'Location', 'Contact'];
 }
 
 export async function generateReceptionistReply(
@@ -117,7 +143,7 @@ export async function generateReceptionistReply(
   const systemPrompt = buildSystemPrompt(context);
   const suggestedActions = getSuggestedActions(message);
 
-  // 1. Primary: Free-tier Gemini API
+  // 1. Primary: Gemini API
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
     try {
@@ -127,7 +153,7 @@ export async function generateReceptionistReply(
         systemInstruction: systemPrompt,
       });
 
-      const formattedHistory = history.slice(-10).map((m) => ({
+      const formattedHistory = history.slice(-12).map((m) => ({
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }],
       }));
@@ -143,7 +169,7 @@ export async function generateReceptionistReply(
     }
   }
 
-  // 2. Fallback: Free-tier Groq API
+  // 2. High-Intelligence Fallback: Groq API (Llama 3.3 70B — fast, natural ChatGPT-level replies)
   const groqKey = process.env.GROQ_API_KEY;
   if (groqKey) {
     try {
@@ -152,11 +178,11 @@ export async function generateReceptionistReply(
         model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
         messages: [
           { role: 'system', content: systemPrompt },
-          ...history.slice(-10).map((m) => ({ role: m.role, content: m.content })),
+          ...history.slice(-12).map((m) => ({ role: m.role, content: m.content })),
           { role: 'user', content: message },
         ],
-        temperature: 0.5,
-        max_tokens: 450,
+        temperature: 0.7,
+        max_tokens: 550,
       });
       const text = completion.choices[0]?.message?.content?.trim();
       if (text) {
@@ -167,7 +193,7 @@ export async function generateReceptionistReply(
     }
   }
 
-  // 3. Always-on local grounded fallback
+  // 3. Always-on conversational local fallback
   return {
     text: buildSmartFallback(message, context),
     provider: 'local-fallback',
