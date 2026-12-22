@@ -57,7 +57,7 @@ LIVE HOTEL FACTS (use naturally when relevant — never invent prices or phone n
 - WhatsApp: +${ctx.settings.whatsappNumber}
 - Email: ${ctx.settings.email}
 - Check-in: ${ctx.settings.checkInTime} | Check-out: ${ctx.settings.checkOutTime}
-- Payments: Pay at Hotel, MTN Mobile Money (Merchant: ${ctx.settings.mtnMerchantCode}), Airtel Money (Merchant: ${ctx.settings.airtelMerchantCode})
+- Payments: Pay at Hotel, Airtel Money (Merchant: ${ctx.settings.airtelMerchantCode})
 - Open Now: Swimming Pool (main + kids pool), Restaurant, Lush Gardens, Conference/Wedding/Event Grounds
 
 ROOMS & SUITES (COMING VERY SOON):

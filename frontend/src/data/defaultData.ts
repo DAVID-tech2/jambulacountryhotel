@@ -311,9 +311,9 @@ export const DEFAULT_KNOWLEDGE: KnowledgeEntry[] = [
   },
   {
     id: 'kb-4',
-    topic: 'Mobile Money Payments',
-    question: 'Can I pay using MTN Mobile Money or Airtel Money?',
-    answer: 'Yes, we accept MTN Mobile Money, Airtel Money, and Pay at Hotel reservations. Enter your transaction reference during booking for quick confirmation.',
+    topic: 'Payments',
+    question: 'Can I pay using Airtel Money?',
+    answer: 'Yes, we accept Airtel Money and Pay at Hotel reservations. Enter your Airtel Money transaction reference during booking for quick confirmation.',
   },
 ];
 
@@ -331,8 +331,8 @@ export const DEFAULT_BOOKINGS: Booking[] = [
     nights: 2,
     guests: 2,
     totalUgx: 520000,
-    paymentMethod: 'MTN Mobile Money',
-    transactionId: 'MTN291048271',
+    paymentMethod: 'Airtel Money',
+    transactionId: 'AIRTEL291048271',
     specialRequests: 'Quiet room facing the pool please.',
     status: 'Pending',
     createdAt: '2026-12-20T09:15:00Z',

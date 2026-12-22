@@ -39,9 +39,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, draft, onClose
   const [checkOut, setCheckOut] = useState(draft?.checkOut || toISO(tomorrow));
   const [guests, setGuests] = useState(draft?.guests || 2);
   const [specialRequests, setSpecialRequests] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<
-    'Pay at Hotel' | 'MTN Mobile Money' | 'Airtel Money'
-  >('Pay at Hotel');
+  const [paymentMethod, setPaymentMethod] = useState<'Pay at Hotel' | 'Airtel Money'>('Pay at Hotel');
   const [transactionId, setTransactionId] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState<Booking | null>(null);
@@ -345,10 +343,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, draft, onClose
                   <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
                     Payment Option
                   </label>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {[
                       { id: 'Pay at Hotel', label: 'Pay at Hotel', sub: 'Hold reservation', icon: Building2 },
-                      { id: 'MTN Mobile Money', label: 'MTN MoMo', sub: `Code: ${settings.mtnMerchantCode}`, icon: Smartphone },
                       { id: 'Airtel Money', label: 'Airtel Money', sub: `Code: ${settings.airtelMerchantCode}`, icon: Smartphone },
                     ].map((opt) => {
                       const Icon = opt.icon;
@@ -358,9 +355,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, draft, onClose
                           key={opt.id}
                           type="button"
                           onClick={() =>
-                            setPaymentMethod(
-                              opt.id as 'Pay at Hotel' | 'MTN Mobile Money' | 'Airtel Money'
-                            )
+                            setPaymentMethod(opt.id as 'Pay at Hotel' | 'Airtel Money')
                           }
                           className={`flex flex-col items-start rounded-xl border p-3 text-left transition ${
                             active
@@ -370,11 +365,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, draft, onClose
                         >
                           <Icon
                             className={`h-4 w-4 ${
-                              opt.id === 'MTN Mobile Money'
-                                ? 'text-amber-500'
-                                : opt.id === 'Airtel Money'
-                                  ? 'text-red-500'
-                                  : 'text-forest-900'
+                              opt.id === 'Airtel Money' ? 'text-red-500' : 'text-forest-900'
                             }`}
                           />
                           <span className="mt-1.5 text-xs font-bold text-forest-900">{opt.label}</span>
@@ -384,22 +375,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, draft, onClose
                     })}
                   </div>
 
-                  {paymentMethod !== 'Pay at Hotel' && (
+                  {paymentMethod === 'Airtel Money' && (
                     <div className="mt-3 rounded-xl border border-stone-200 bg-cream-50 p-4 text-xs text-stone-700">
                       <p className="font-bold text-forest-900">
-                        {paymentMethod === 'MTN Mobile Money'
-                          ? `Dial *165*3# → Pay Merchant Code: ${settings.mtnMerchantCode}`
-                          : `Dial *185*9# → Pay Merchant Code: ${settings.airtelMerchantCode}`}
+                        Dial *185*9# → Pay Merchant Code: {settings.airtelMerchantCode}
                       </p>
                       <p className="mt-1 text-stone-600">
-                        Amount: <strong>{formatMoney(totalUgx, 'UGX', settings.usdRate)}</strong>. After sending, enter your Transaction ID below for instant admin verification.
+                        Amount: <strong>{formatMoney(totalUgx, 'UGX', settings.usdRate)}</strong>. After sending, enter your Airtel Money Transaction ID below for instant admin verification.
                       </p>
                       <input
                         type="text"
                         required
                         value={transactionId}
                         onChange={(e) => setTransactionId(e.target.value)}
-                        placeholder="Enter Mobile Money Transaction ID"
+                        placeholder="Enter Airtel Money Transaction ID"
                         className="mt-3 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-forest-700"
                       />
                     </div>

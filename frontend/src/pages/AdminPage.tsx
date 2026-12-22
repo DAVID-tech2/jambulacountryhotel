@@ -708,7 +708,6 @@ export const AdminPage: React.FC = () => {
                 { key: 'email', label: 'Contact Email' },
                 { key: 'address', label: 'Location / Address' },
                 { key: 'usdRate', label: 'USD Exchange Rate (UGX per $1)' },
-                { key: 'mtnMerchantCode', label: 'MTN MoMo Merchant Code' },
                 { key: 'airtelMerchantCode', label: 'Airtel Money Merchant Code' },
               ].map((field) => (
                 <div key={field.key} className={field.full ? 'md:col-span-2' : ''}>

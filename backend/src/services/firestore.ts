@@ -169,7 +169,7 @@ const DEFAULT_CONTEXT: HotelContext = {
     {
       topic: 'Payments',
       question: 'How can I pay for a booking?',
-      answer: 'You can reserve with Pay at Hotel, or pay conveniently via MTN Mobile Money or Airtel Money and submit your Transaction ID during booking for instant verification.',
+      answer: 'You can reserve with Pay at Hotel, or pay conveniently via Airtel Money and submit your Transaction ID during booking for instant verification.',
     },
     {
       topic: 'Nearby Attractions',
