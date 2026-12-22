@@ -140,7 +140,11 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-center gap-3 border-t border-white/10 pt-6 pb-8 text-xs text-cream-100/60 sm:flex-row sm:justify-between sm:pr-24 sm:pb-2">
-          <p>© {new Date().getFullYear()} {settings.hotelName}. All rights reserved.</p>
+          <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-3">
+            <p>© {new Date().getFullYear()} {settings.hotelName}. All rights reserved.</p>
+            <span className="hidden text-white/25 sm:inline">|</span>
+            <p className="font-medium text-gold-300/90">Developed By Aklon</p>
+          </div>
           <Link
             to="/admin"
             className="relative z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-cream-100/75 transition hover:border-gold-400 hover:text-gold-300"
