@@ -25,7 +25,7 @@ export const Hero: React.FC<HeroProps> = ({ onCheckAvailability }) => {
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % slides.length);
-    }, 6000);
+    }, 3000);
     return () => clearInterval(timer);
   }, [slides.length]);
 
@@ -36,24 +36,24 @@ export const Hero: React.FC<HeroProps> = ({ onCheckAvailability }) => {
 
   return (
     <section id="home" className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-forest-950">
-      {/* Background slider */}
+      {/* Background slider — crisp, vibrant, auto-scrolls every 3 seconds */}
       <AnimatePresence mode="wait">
         <motion.div
           key={slides[activeIndex]}
-          initial={{ opacity: 0.25, scale: 1.05 }}
+          initial={{ opacity: 0.4, scale: 1.03 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0.2 }}
-          transition={{ duration: 1.1, ease: 'easeOut' }}
+          exit={{ opacity: 0.35 }}
+          transition={{ duration: 0.65, ease: 'easeOut' }}
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url('${slides[activeIndex]}')` }}
         />
       </AnimatePresence>
 
-      {/* Luxury dark-emerald gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-forest-950/70 via-forest-950/45 to-forest-950/90" />
+      {/* Light contrast overlay so photos stay vivid and NOT faded */}
+      <div className="absolute inset-0 bg-gradient-to-b from-forest-950/55 via-black/25 to-forest-950/75" />
 
       {/* Center Content */}
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pb-10 pt-40 text-center sm:px-6 sm:pt-44">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pb-10 pt-28 text-center sm:px-6 sm:pt-32">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}

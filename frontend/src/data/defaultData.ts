@@ -37,6 +37,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   heroSlides: [
     '/images/new/u34.webp',
     '/images/hero-2.webp',
+    '/images/new/u41.webp',
+    '/images/new/u42.webp',
     '/images/new/u31.webp',
   ],
   featuredBannerImage: '/images/hero-1.webp',
